@@ -49,3 +49,79 @@ fun PantallaIngreso(navController: NavController) {
         }
     }
 }
+// ==========================================
+// PANTALLA 2: CATÁLOGO DE INVENTARIO
+// ==========================================
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PantallaCatalogo(navController: NavController, viewModel: StockViewModel, operario: String) {
+    var verSoloCritico by remember { mutableStateOf(false) }
+
+    val listaMostrar = if (verSoloCritico) {
+        viewModel.obtenerProductosEnRiesgo()
+    } else {
+        viewModel.productos
+    }
+
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = { navController.navigate("reporte") }) {
+                Text("Reporte", modifier = Modifier.padding(8.dp))
+            }
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
+        ) {
+            Text(
+                text = "Operario: $operario",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Button(
+                    onClick = { verSoloCritico = false },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (!verSoloCritico) MaterialTheme.colorScheme.primary else Color.Gray
+                    )
+                ) {
+                    Text("Ver Todo")
+                }
+                Button(
+                    onClick = { verSoloCritico = true },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (verSoloCritico) MaterialTheme.colorScheme.primary else Color.Gray
+                    )
+                ) {
+                    Text("Stock Crítico")
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(listaMostrar) { producto ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                            .clickable { navController.navigate("edicion/${producto.id}") },
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(text = producto.nombre, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(text = "Precio: $${producto.precio}")
+                            Text(
+                                text = "Stock: ${producto.stockActual}",
+                                color = if (producto.stockActual < 5) Color.Red else Color.Black,
+                                fontWeight = if (producto.stockActual < 5) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
