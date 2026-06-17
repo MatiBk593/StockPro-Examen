@@ -125,3 +125,49 @@ fun PantallaCatalogo(navController: NavController, viewModel: StockViewModel, op
         }
     }
 }
+// ==========================================
+// PANTALLA 3: EDICIÓN DE STOCK
+// ==========================================
+@Composable
+fun PantallaEdicion(navController: NavController, viewModel: StockViewModel, id: Int) {
+    val producto = viewModel.obtenerProducto(id)
+
+    if (producto != null) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(text = producto.nombre, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Text(text = producto.descripcion, fontSize = 18.sp, color = Color.Gray)
+            Spacer(modifier = Modifier.height(32.dp))
+            Text(text = "Stock Actual", fontSize = 20.sp)
+            Text(text = "${producto.stockActual}", fontSize = 64.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(modifier = Modifier.height(32.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Button(
+                    enabled = producto.stockActual > 0,
+                    onClick = { viewModel.actualizarStock(id, producto.stockActual - 1) },
+                    modifier = Modifier.size(80.dp)
+                ) {
+                    Text("-1", fontSize = 24.sp)
+                }
+                Button(
+                    onClick = { viewModel.actualizarStock(id, producto.stockActual + 1) },
+                    modifier = Modifier.size(80.dp)
+                ) {
+                    Text("+1", fontSize = 24.sp)
+                }
+            }
+            Spacer(modifier = Modifier.height(48.dp))
+            Button(
+                onClick = { navController.popBackStack() },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Guardar y Volver")
+            }
+        }
+    }
+}
