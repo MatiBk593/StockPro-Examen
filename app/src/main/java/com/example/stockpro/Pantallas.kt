@@ -171,3 +171,56 @@ fun PantallaEdicion(navController: NavController, viewModel: StockViewModel, id:
         }
     }
 }
+// ==========================================
+// PANTALLA 4: REPORTE FINANCIERO
+// ==========================================
+@Composable
+fun PantallaReporte(navController: NavController, viewModel: StockViewModel) {
+    val capitalTotal = viewModel.calcularValorTotalInventario()
+    val productosEnCero = viewModel.obtenerTotalProductosStockCero()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(text = "Capital Invertido Total", fontSize = 20.sp)
+                Text(
+                    text = "$${String.format("%.2f", capitalTotal)}",
+                    fontSize = 40.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(32.dp))
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(text = "Total de productos con stock en cero:", fontSize = 18.sp)
+                Text(
+                    text = "$productosEnCero",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (productosEnCero > 0) Color.Red else Color.Black
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(48.dp))
+        Button(
+            onClick = { navController.popBackStack() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Volver al Catálogo")
+        }
+    }
+}
